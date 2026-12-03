@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MOVIMEX · Control de Envíos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--page:#c9d0d6;--bg:#dfe4e8;--panel:#fff;--area:#b0b1b2;--ink:#111;--mut:#444;--pill:#d6d6d6;--lcard:rgba(120,122,125,.88);--field:#fff;--line:#c4c8cc;--g:#2e7d5b;--r:#d9494e;--wm:#8d9398;--err:#7a0f14;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0f1215;--bg:#232a30;--panel:#2d353c;--area:#3b434a;--ink:#f1f3f4;--mut:#c3c9ce;--pill:#4c555d;--lcard:rgba(70,76,82,.92);--field:#1d2328;--line:#505961;--g:#5cc096;--r:#ee7479;--wm:#6b737a;--err:#ffb3b6;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#0f1215;--bg:#232a30;--panel:#2d353c;--area:#3b434a;--ink:#f1f3f4;--mut:#c3c9ce;--pill:#4c555d;--lcard:rgba(70,76,82,.92);--field:#1d2328;--line:#505961;--g:#5cc096;--r:#ee7479;--wm:#6b737a;--err:#ffb3b6;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--page);color:var(--ink);font-family:'Open Sans',system-ui,-apple-system,'Segoe UI',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(10px,3vw,28px) clamp(8px,2.5vw,16px)}
+.app{width:100%;max-width:1020px;background:var(--bg);border-radius:clamp(20px,4vw,28px);padding:clamp(12px,3vw,24px)}
+[hidden]{display:none!important}
+/* Login */
+.stage{display:grid;justify-items:center;text-align:center;padding:6px 0 14px}
+.stage>.wm,.stage>.lcard{grid-area:3/1}
+.stage>.wm{align-self:center}
+.logo{display:block;line-height:0;--lt:var(--wm)}.logo.solid{--lt:var(--ink)}
+.logo svg{display:block;width:100%;height:auto;overflow:visible}
+.logo tspan{fill:var(--lt)}.logo .g{fill:var(--g)}.logo .x{fill:var(--r)}
+.stage h1{font-size:clamp(26px,6.5vw,60px);font-weight:800;margin:0;text-wrap:balance;max-width:100%}
+.stage .sub{font-size:clamp(14px,2.4vw,22px);margin:4px 0 22px;text-wrap:balance;max-width:100%}
+.wm{width:100%;opacity:.6;pointer-events:none;user-select:none}
+
+.lcard{position:relative;z-index:1;width:min(440px,100%);background:var(--lcard);border-radius:26px;padding:22px clamp(18px,5vw,30px) 20px;text-align:left}
+.lcard h2{margin:0 0 12px;text-align:center;font-size:20px;font-weight:700}
+label{display:block;font-size:15px;margin:10px 0 4px 6px}
+.fld{position:relative}
+input{width:100%;border:2px solid transparent;background:var(--field);color:var(--ink);border-radius:999px;padding:11px 18px;font:inherit;font-size:16px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;padding:6px;color:var(--ink);display:flex}
+.msg{text-align:center;font-weight:700;margin:12px 0 0;min-height:44px;color:var(--err)}
+.msg small{display:block;font-size:12px;letter-spacing:.02em;text-transform:uppercase}
+.btn{display:block;width:100%;margin-top:6px;border:0;border-radius:999px;background:var(--panel);color:var(--ink);font:inherit;font-weight:700;padding:11px;cursor:pointer}
+.btn:hover{filter:brightness(.95)}.btn:disabled{opacity:.5;cursor:not-allowed}
+/* Panel */
+.top{display:flex;flex-direction:column;align-items:center;gap:6px;margin:2px 0 14px}
+.top .logo{width:clamp(150px,34vw,280px)}.top .u{font-weight:600;color:var(--mut);font-size:14px}
+.nav{background:var(--panel);border-radius:999px;padding:6px}
+.navin{position:relative;display:flex;justify-content:space-between;gap:2px}
+.ind{position:absolute;top:0;left:0;background:var(--pill);border-radius:999px;transition:transform .35s cubic-bezier(.5,.1,.2,1),width .35s cubic-bezier(.5,.1,.2,1),height .35s cubic-bezier(.5,.1,.2,1)}
+.nav button{position:relative;z-index:1;flex:1 1 auto;background:none;border:0;color:var(--ink);font:inherit;font-weight:800;font-size:clamp(11px,1.9vw,17px);padding:10px clamp(8px,2vw,26px);cursor:pointer;border-radius:999px;text-transform:uppercase}
+.area{position:relative;overflow:hidden;background:var(--area);border-radius:clamp(18px,3.5vw,26px);margin-top:12px;padding:clamp(14px,3vw,30px);min-height:clamp(300px,52vh,420px);color:#111;text-align:center}
+.area .wm2{position:absolute;left:50%;bottom:clamp(10px,3vw,24px);width:min(78%,560px);transform:translateX(-50%);opacity:.16;pointer-events:none}
+.area .sec{position:relative;z-index:1}
+:root[data-theme="dark"] .area{color:var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .area{color:var(--ink)}}
+.area h2{margin:0 0 4px;font-size:clamp(22px,3.4vw,32px);font-weight:800}
+.area .hint{margin:0 auto 18px;max-width:560px;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;justify-content:center}
+.row>div{flex:1 1 200px;max-width:300px;text-align:left}
+.area label{margin-left:6px}
+.area .btn{background:var(--panel);color:var(--ink);width:auto;padding:11px 24px;margin:0}
+.st{margin:14px 0 0;font-weight:700;min-height:22px}
+.st.e{color:var(--err)}.st.ok{color:inherit}
+.card{background:var(--panel);color:var(--ink);border-radius:18px;padding:16px 20px;margin:14px auto 0;max-width:520px;text-align:left}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0}
+.card dt{color:var(--mut)}.card dd{margin:0;font-weight:700}
+.tag{display:inline-block;padding:2px 12px;border-radius:999px;font-size:13px;font-weight:700;background:var(--pill)}
+.tag.s{background:var(--g);color:#fff}:root[data-theme="dark"] .tag.s{color:#06281a}
+.tag.p{background:var(--r);color:#fff}:root[data-theme="dark"] .tag.p{color:#3a0a0c}
+.tw{overflow-x:auto;background:var(--panel);color:var(--ink);border-radius:18px;margin-top:14px;text-align:left}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 16px;text-align:left;white-space:nowrap}
+th{border-bottom:2px solid var(--line);font-weight:800}
+td{border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}
+.n{text-align:right}th.n{text-align:right}
+tr.tot td{font-weight:800;border-top:2px solid var(--line)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+.tools .l{font-weight:700;margin-right:4px}
+.stats{margin-top:12px;font-weight:600;font-size:14px;min-height:20px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:6px}
+.kpi div{background:var(--panel);color:var(--ink);border-radius:18px;padding:12px 16px}
+.kpi span{display:block;font-size:13px;color:var(--mut)}.kpi b{font-size:21px}
+.area h3{margin:22px 0 0;font-size:19px;font-weight:800}
+.bar{position:relative;height:14px;background:var(--pill);border-radius:99px;margin:22px 0 6px}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--g);border-radius:99px}
+.bar u{position:absolute;top:-6px;bottom:-6px;left:50%;width:3px;background:var(--ink);text-decoration:none}
+.bar.hi i{background:var(--r)}
+.cap{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+.empty{margin-top:16px;font-weight:600}
+.foot{margin-top:14px;font-size:11px;letter-spacing:.03em;color:var(--mut);text-transform:uppercase;text-align:center;width:100%;max-width:1020px}
+@media (max-width:680px){.nav{border-radius:24px}.navin{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.nav button{font-size:13px;padding:11px 4px}}
+@media (max-width:560px){.stage>.lcard{grid-area:4/1}.stage>.wm{opacity:1;max-width:300px;margin-bottom:16px}.row>div,.row>.btn{flex:1 1 100%;max-width:none}th,td{padding:9px 10px;font-size:13px}.kpi b{font-size:18px}}
+@media (prefers-reduced-motion:reduce){.ind{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- INICIO DE SESIÓN -->
+<section id="login" class="stage">
+  <div class="logo wm" data-logo aria-hidden="true"></div>
+  <h1>Control de Envíos</h1>
+  <p class="sub">Panel de administración de paquetería</p>
+  <div class="lcard">
+    <h2>INICIO DE SESIÓN</h2>
+    <label for="usr">Usuario</label>
+    <input id="usr" autocomplete="username" autocapitalize="none" spellcheck="false">
+    <label for="pwd">Contraseña</label>
+    <div class="fld">
+      <input id="pwd" type="password" autocomplete="current-password">
+      <button class="eye" id="eye" type="button" aria-label="Mostrar contraseña">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><line id="slash" x1="3" y1="3" x2="21" y2="21"/></svg>
+      </button>
+    </div>
+    <div class="msg" id="lmsg" role="alert"></div>
+    <button class="btn" id="go" type="button">Iniciar sesión</button>
+  </div>
+</section>
+
+<!-- PANEL -->
+<section id="panel" hidden>
+  <div class="top"><div class="logo solid" data-logo role="img" aria-label="MOVIMEX"></div><span class="u" id="who"></span></div>
+  <nav class="nav" aria-label="Secciones"><div class="navin" id="navin">
+    <div class="ind" id="ind"></div>
+    <button data-t="registrar" class="on">Registrar</button>
+    <button data-t="consultar">Consultar</button>
+    <button data-t="rastrear">Rastrear</button>
+    <button data-t="mostrar">Mostrar</button>
+    <button data-t="reporte">Reporte</button>
+    <button data-t="salir">Salir</button>
+  </div></nav>
+
+  <div class="area">
+    <div class="logo wm2" data-logo aria-hidden="true"></div>
+    <div id="registrar" class="sec">
+      <h2>Registrar paquete</h2>
+      <p class="hint">El código tiene 5 dígitos y no puede repetirse. El costo debe ser mayor a cero. Tarifa estándar: $100.00.</p>
+      <div class="row">
+        <div><label for="rc">Código de envío</label><input id="rc" inputmode="numeric" placeholder="12345"></div>
+        <div><label for="rk">Costo del envío</label><input id="rk" inputmode="decimal" placeholder="0.00"></div>
+        <button class="btn" id="rbtn" type="button">Registrar</button>
+      </div>
+      <p class="st" id="rst" role="status"></p>
+      <div id="rres"></div>
+    </div>
+
+    <div id="consultar" class="sec" hidden>
+      <h2>Consultar paquete</h2>
+      <p class="hint">Busca un envío por su código y revisa su información.</p>
+      <div class="row">
+        <div><label for="cc">Código de envío</label><input id="cc" inputmode="numeric" placeholder="12345"></div>
+        <button class="btn" id="cbtn" type="button">Consultar</button>
+      </div>
+      <p class="st" id="cst" role="status"></p>
+      <div id="cres"></div>
+    </div>
+
+    <div id="rastrear" class="sec" hidden>
+      <h2>Rastrear paquete</h2>
+      <p class="hint">Ubica un envío en el registro y compáralo con la tarifa estándar.</p>
+      <div class="row">
+        <div><label for="tc">Código de envío</label><input id="tc" inputmode="numeric" placeholder="12345"></div>
+        <button class="btn" id="tbtn" type="button">Rastrear</button>
+      </div>
+      <p class="st" id="tst" role="status"></p>
+      <div id="tres"></div>
+    </div>
+
+    <div id="mostrar" class="sec" hidden>
+      <h2>Paquetes registrados</h2>
+      <div class="tools"><span class="l">Ordenar por costo:</span>
+        <button class="btn" data-o="burbuja" type="button">Burbuja</button>
+        <button class="btn" data-o="seleccion" type="button">Selección</button>
+        <button class="btn" data-o="insercion" type="button">Inserción</button>
+      </div>
+      <div class="stats" id="ost" role="status"></div>
+      <div id="mres"></div>
+    </div>
+
+    <div id="reporte" class="sec" hidden>
+      <h2>Reporte</h2>
+      <div id="rep"></div>
+    </div>
+  </div>
+</section>
+</div>
+<div class="foot">Designed by: López García and Ortiz Gómez</div>
+
+<script>
+const MAX=999,TARIFA=100,KEY='movimex_envios',N=['Económico','Estándar','Superior'];
+const USERS={admin:'1234',vendedor:'0123',comprador:'2008'};
+const $=id=>document.getElementById(id);
+const money=v=>v.toLocaleString('es-MX',{style:'currency',currency:'MXN'});
+let reg=[],intentos=3,sesion='',lockT=null;
+try{const s=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(s))reg=s.filter(r=>r&&/^\d{5}$/.test(r.codigo)&&r.costo>0)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(reg))}catch(e){}};
+
+/* ---------- Logo MOVIMEX (se ajusta al ancho disponible) ---------- */
+const LOGO='<svg viewBox="0 14 700 114" aria-hidden="true" focusable="false"><text x="0" y="124" font-size="150" font-weight="800" font-family="Open Sans,system-ui,sans-serif" textLength="700" lengthAdjust="spacingAndGlyphs"><tspan>M</tspan><tspan>O</tspan><tspan>V</tspan><tspan>I</tspan><tspan class="g">M</tspan><tspan>E</tspan><tspan class="x">X</tspan></text></svg>';
+document.querySelectorAll('[data-logo]').forEach(e=>e.innerHTML=LOGO);
+/* ---------- Utilidades (equivalentes a los métodos Java) ---------- */
+const norm=s=>String(s).replace(/\s+/g,'');
+const codigoValido=c=>/^\d{5}$/.test(c);
+const clasif=c=>c<TARIFA?0:(c===TARIFA?1:2);
+const buscar=c=>reg.findIndex(r=>r.codigo===c);
+const setSt=(id,t,cls)=>{const e=$(id);e.textContent=t;e.className='st '+(cls||'')};
+const tag=i=>`<span class="tag ${['','s','p'][i]}">${N[i]}</span>`;
+function leerCodigo(inp,st){const c=norm(inp.value);if(!codigoValido(c)){setSt(st,'Dato no válido. El código debe tener 5 dígitos.','e');inp.focus();return null}return c}
+const enter=(el,fn)=>el.addEventListener('keydown',e=>{if(e.key==='Enter')fn()});
+
+/* ---------- Inicio de sesión ---------- */
+function lmsg(err){const m=$('lmsg');m.innerHTML='';if(err==null)return;
+  const a=document.createElement('div');a.textContent=err;m.appendChild(a)}
+function intentoFallido(){
+  intentos--;const m=$('lmsg');m.innerHTML='';
+  if(intentos>0){m.append('¡Usuario o contraseña incorrecto!');const s=document.createElement('small');s.textContent='Te quedan '+intentos+(intentos===1?' intento':' intentos');m.appendChild(s)}
+  else bloquear()
+}
+function bloquear(){
+  let t=30;['usr','pwd','go'].forEach(i=>$(i).disabled=true);
+  const pinta=()=>{$('lmsg').innerHTML='';$('lmsg').append('Acceso bloqueado');const s=document.createElement('small');s.textContent='Intenta de nuevo en '+t+' s';$('lmsg').appendChild(s)};
+  pinta();lockT=setInterval(()=>{t--;if(t<=0){clearInterval(lockT);intentos=3;['usr','pwd','go'].forEach(i=>$(i).disabled=false);$('lmsg').innerHTML='';$('usr').focus()}else pinta()},1000)
+}
+function entrar(){
+  const u=$('usr').value.trim().toLowerCase(),p=$('pwd').value;
+  if(!u||!p){$('lmsg').textContent='Ingresa usuario y contraseña.';return}
+  if(Object.hasOwn(USERS,u)&&USERS[u]===p){sesion=u;intentos=3;$('pwd').value='';$('lmsg').innerHTML='';
+    $('login').hidden=true;$('panel').hidden=false;$('who').textContent='Sesión: '+u;irA('registrar')}
+  else intentoFallido()
+}
+$('go').onclick=entrar;enter($('usr'),entrar);enter($('pwd'),entrar);
+$('eye').onclick=()=>{const h=$('pwd').type==='password';$('pwd').type=h?'text':'password';$('slash').style.display=h?'none':'';$('eye').setAttribute('aria-label',h?'Ocultar contraseña':'Mostrar contraseña')};
+
+/* ---------- Navegación con indicador dinámico ---------- */
+const btns=[...document.querySelectorAll('.nav button')];
+function mover(){const b=document.querySelector('.nav button.on');if(!b||!b.offsetWidth)return;const i=$('ind');i.style.width=b.offsetWidth+'px';i.style.height=b.offsetHeight+'px';i.style.transform='translate('+b.offsetLeft+'px,'+b.offsetTop+'px)'}
+function irA(t){
+  if(t==='salir'){salir();return}
+  btns.forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  document.querySelectorAll('.sec').forEach(s=>s.hidden=s.id!==t);
+  if(t==='mostrar'){$('ost').textContent='';pintaTabla()}
+  if(t==='reporte')pintaReporte();
+  mover()
+}
+btns.forEach(b=>b.onclick=()=>irA(b.dataset.t));
+addEventListener('resize',mover);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(mover);
+function salir(){sesion='';$('panel').hidden=true;$('login').hidden=false;$('usr').value='';$('pwd').value='';
+  ['rres','cres','tres'].forEach(i=>$(i).innerHTML='');['rst','cst','tst'].forEach(i=>setSt(i,''));
+  $('usr').focus()}
+
+/* ---------- Registrar ---------- */
+function registrar(){
+  $('rres').innerHTML='';
+  if(reg.length>=MAX){setSt('rst','No hay espacio para registrar más paquetes.','e');return}
+  const c=leerCodigo($('rc'),'rst');if(c===null)return;
+  if(buscar(c)!==-1){setSt('rst','El código ya se encuentra registrado.','e');$('rc').focus();return}
+  const costo=Number(String($('rk').value).trim().replace(',','.'));
+  if(!isFinite(costo)||$('rk').value.trim()===''){setSt('rst','Dato no válido. Ingresa una cantidad numérica.','e');$('rk').focus();return}
+  if(costo<=0){setSt('rst','Dato no válido. El costo debe ser positivo.','e');$('rk').focus();return}
+  const k=Math.round(costo*100)/100,cat=clasif(k);
+  reg.push({codigo:c,categoria:N[cat],costo:k,dif:Math.round((k-TARIFA)*100)/100});save();
+  setSt('rst','¡Paquete registrado correctamente! Total de paquetes: '+reg.length+' de '+MAX+'.','ok');
+  $('rres').innerHTML=`<div class="card"><dl><dt>Código</dt><dd>${c}</dd><dt>Categoría</dt><dd>${tag(cat)}</dd><dt>Costo</dt><dd>${money(k)}</dd></dl></div>`;
+  $('rc').value='';$('rk').value='';$('rc').focus()
+}
+$('rbtn').onclick=registrar;enter($('rc'),()=>$('rk').focus());enter($('rk'),registrar);
+
+/* ---------- Consultar ---------- */
+function infoCard(r){return `<div class="card"><dl><dt>Código</dt><dd>${r.codigo}</dd><dt>Categoría</dt><dd>${tag(N.indexOf(r.categoria))}</dd><dt>Costo del envío</dt><dd>${money(r.costo)}</dd><dt>Diferencia con tarifa estándar</dt><dd>${money(r.dif)}</dd></dl></div>`}
+function consultar(){
+  $('cres').innerHTML='';
+  if(!reg.length){setSt('cst','No existen paquetes registrados.','e');return}
+  const c=leerCodigo($('cc'),'cst');if(c===null)return;
+  const i=buscar(c);
+  if(i===-1){setSt('cst','No se encontró ningún paquete con ese código.','e');return}
+  setSt('cst','¡Paquete encontrado!','ok');$('cres').innerHTML=infoCard(reg[i])
+}
+$('cbtn').onclick=consultar;enter($('cc'),consultar);
+
+/* ---------- Rastrear ---------- */
+function rastrear(){
+  $('tres').innerHTML='';
+  if(!reg.length){setSt('tst','No existen paquetes registrados.','e');return}
+  const c=leerCodigo($('tc'),'tst');if(c===null)return;
+  const i=buscar(c);
+  if(i===-1){setSt('tst','No se encontró ningún paquete con ese código.','e');return}
+  const r=reg[i],pct=Math.min(100,r.costo/(TARIFA*2)*100);
+  setSt('tst','¡Paquete encontrado! Posición '+(i+1)+' de '+reg.length+' en el registro.','ok');
+  $('tres').innerHTML=infoCard(r)+`<div class="card"><b>Costo frente a la tarifa estándar</b>
+  <div class="bar ${r.costo>TARIFA?'hi':''}"><i style="width:${pct}%"></i><u></u></div>
+  <div class="cap"><span>$0</span><span>Tarifa ${money(TARIFA)}</span><span>${money(TARIFA*2)} o más</span></div></div>`
+}
+$('tbtn').onclick=rastrear;enter($('tc'),rastrear);
+
+/* ---------- Mostrar y ordenar ---------- */
+function tablaHTML(){
+  if(!reg.length)return '<p class="empty">No existen paquetes registrados.</p>';
+  return `<div class="tw"><table><thead><tr><th>Código</th><th>Categoría</th><th class="n">Costo</th><th class="n">Diferencia</th></tr></thead><tbody>${
+    reg.map(r=>`<tr><td>${r.codigo}</td><td>${tag(N.indexOf(r.categoria))}</td><td class="n">${money(r.costo)}</td><td class="n">${money(r.dif)}</td></tr>`).join('')
+  }</tbody></table></div><p class="stats">Total de paquetes: ${reg.length}</p>`
+}
+const pintaTabla=()=>$('mres').innerHTML=tablaHTML();
+const swap=(a,b)=>{const t=reg[a];reg[a]=reg[b];reg[b]=t};
+const SORT={
+  burbuja(){let c=0,s=0,n=reg.length;for(let i=0;i<n-1;i++)for(let j=0;j<n-1-i;j++){c++;if(reg[j].costo>reg[j+1].costo){swap(j,j+1);s++}}return[c,s]},
+  seleccion(){let c=0,s=0,n=reg.length;for(let i=0;i<n-1;i++){let m=i;for(let j=i+1;j<n;j++){c++;if(reg[j].costo<reg[m].costo)m=j}if(m!==i){swap(i,m);s++}}return[c,s]},
+  insercion(){let c=0,s=0;for(let i=1;i<reg.length;i++){let j=i;while(j>0){c++;if(reg[j].costo<reg[j-1].costo){swap(j,j-1);s++;j--}else break}}return[c,s]}
+};
+document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
+  if(!reg.length){$('ost').textContent='No existen paquetes para ordenar.';return}
+  const k=b.dataset.o,[c,s]=SORT[k]();save();
+  $('ost').textContent='Método: '+b.textContent+' · Comparaciones: '+c+' · Intercambios: '+s;pintaTabla()
+});
+
+/* ---------- Reporte (general + bidimensional) ---------- */
+function matriz(){
+  const m=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+  reg.forEach(r=>{const f=N.indexOf(r.categoria),c=clasif(r.costo);if(f>-1)m[f][c]++});
+  for(let f=0;f<3;f++)for(let c=0;c<3;c++){m[f][3]+=m[f][c];m[3][c]+=m[f][c]}
+  for(let f=0;f<3;f++)m[3][3]+=m[f][3];
+  return m
+}
+function pintaReporte(){
+  if(!reg.length){$('rep').innerHTML='<p class="empty">No existen paquetes para generar el reporte.</p>';return}
+  const ing=reg.reduce((a,r)=>a+r.costo,0),prom=ing/reg.length,sobre=reg.filter(r=>r.costo>TARIFA).length;
+  let mx=0;reg.forEach((r,i)=>{if(r.costo>reg[mx].costo)mx=i});const M=reg[mx],m=matriz(),nm=[...N,'TOTAL'];
+  $('rep').innerHTML=`<h3 style="margin-top:6px">Reporte general</h3>
+  <div class="kpi"><div><span>Paquetes registrados</span><b>${reg.length}</b></div><div><span>Ingresos totales</span><b>${money(ing)}</b></div><div><span>Costo promedio</span><b>${money(prom)}</b></div><div><span>Superan la tarifa</span><b>${sobre}</b></div></div>
+  <div class="card"><b>Paquete con mayor costo</b><dl style="margin-top:8px"><dt>Código</dt><dd>${M.codigo}</dd><dt>Categoría</dt><dd>${tag(N.indexOf(M.categoria))}</dd><dt>Costo</dt><dd>${money(M.costo)}</dd></dl></div>
+  <h3>Reporte bidimensional</h3>
+  <div class="tw"><table><thead><tr><th>Categoría</th>${N.map(x=>`<th class="n">${x}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>${
+    m.map((f,i)=>`<tr class="${i===3?'tot':''}"><td>${nm[i]}</td>${f.map(v=>`<td class="n">${v}</td>`).join('')}</tr>`).join('')
+  }</tbody></table></div>`
+}
+</script>
+</body>
+</html>
